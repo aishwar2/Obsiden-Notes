@@ -1,0 +1,1040 @@
+
+
+. Aim for at least 200–300 hands-on labs across these objectives.
+For CKA, "200–300 hands-on labs" means repeatedly performing real Kubernetes tasks until they become muscle memory.
+
+Here's a structured 250-Lab Practice Roadmap:
+
+Cluster Architecture, Installation & Configuration (65 Labs)
+Build kubeadm cluster from scratch (10 variations)
+Add/remove worker nodes (10)
+Upgrade cluster versions (10)
+Backup/restore etcd (15)
+Configure RBAC scenarios (10)
+Helm deployments (5)
+CRDs and Operators (5)
+Troubleshooting (75 Labs)
+CrashLoopBackOff fixes (15)
+Pending Pods (10)
+ImagePullBackOff issues (10)
+DNS failures (10)
+Node NotReady scenarios (10)
+Service connectivity problems (10)
+Resource exhaustion (10)
+Services & Networking (50 Labs)
+ClusterIP exercises (10)
+NodePort exercises (5)
+LoadBalancer exercises (5)
+NetworkPolicy labs (10)
+Ingress routing labs (10)
+CoreDNS troubleshooting (10)
+Workloads & Scheduling (35 Labs)
+Deployment creation/update (10)
+Rolling updates & rollbacks (5)
+ConfigMaps (5)
+Secrets (5)
+Affinity/Anti-affinity (5)
+Taints/Tolerations (5)
+Storage (25 Labs)
+PV/PVC creation (10)
+Dynamic provisioning (5)
+StorageClass configuration (5)
+Volume troubleshooting (5)
+30 High-Value Labs to Repeat Multiple Times
+Day 1-5
+
+
+Create namespaces
+Create Pods
+Create Deployments
+Scale Deployments
+Expose Services
+Day 6-10
+
+
+ConfigMaps
+Secrets
+Resource Limits
+Health Probes
+Rolling Updates
+Rollback Deployments
+Day 11-15
+
+
+Node Affinity
+Pod Affinity
+Taints
+Tolerations
+Multi-container Pods
+Day 16-20
+
+
+ClusterIP
+NodePort
+Ingress
+Network Policies
+DNS Debugging
+Day 21-25
+
+
+StorageClass
+PV
+PVC
+Volume Mounts
+Dynamic Provisioning
+Day 26-30
+
+
+RBAC
+Service Accounts
+etcd Backup
+etcd Restore
+Cluster Upgrade
+Most Frequently Asked Exam Tasks (Must Master)
+Practice these until you can do them without looking at notes:
+
+Create Deployment
+Scale Deployment
+Update Image
+Rollback Deployment
+Create ConfigMap
+Create Secret
+Mount Secret
+Create PVC
+Attach PVC
+Create ClusterIP Service
+Create NodePort Service
+Create Ingress
+Create NetworkPolicy
+Configure Node Affinity
+Configure Taints/Tolerations
+Create Role & RoleBinding
+Backup etcd
+Restore etcd
+Troubleshoot Pending Pod
+Troubleshoot CrashLoopBackOff
+Exam Readiness Target
+You are likely CKA-ready when you can complete:
+
+20–25 mixed tasks
+In under 2 hours
+Using only kubectl, YAML manifests, and official Kubernetes documentation
+A solid preparation plan is 250+ hands-on labs + 10 full mock exams, which typically gives a strong chance of passing the CKA exam.
+
+
+
+
+
+
+Create a day-by-day lab plan
+30-Day CKA Hands-On Lab Plan
+Goal: Pass CKA by completing ~250 labs in 30 days (2-4 hours/day)
+
+Week 1: Kubernetes Fundamentals
+Day 1 - Pods & Namespaces
+✅ Create 20 Pods using YAML
+
+Labs:
+
+Create namespace
+List namespaces
+Create Pod nginx
+Create Pod busybox
+Create multi-container Pod
+Add labels
+Add annotations
+Delete Pod
+Force delete Pod
+Export Pod YAML
+Edit Pod
+Describe Pod
+Check logs
+Exec inside Pod
+Port-forward Pod
+Create Pod in namespace
+Create Pod from imperative command
+Debug failed Pod
+Copy file from container
+View events
+Day 2 - Deployments
+✅ 15 Labs
+
+Create Deployment
+Scale replicas
+Expose Deployment
+Update image
+Rollback image
+Check rollout history
+Pause rollout
+Resume rollout
+Set image
+Edit deployment
+Create deployment from command
+Delete deployment
+Scale to zero
+Scale back up
+Verify ReplicaSet
+Day 3 - ReplicaSets & Labels
+✅ 10 Labs
+
+Create ReplicaSet
+Label nodes
+Label Pods
+Selector matching
+Modify labels
+Filter Pods
+Delete ReplicaSet
+Scale ReplicaSet
+Verify ownership
+Troubleshoot selector mismatch
+Day 4 - Commands & YAML
+✅ 15 Labs
+
+Practice:
+
+
+
+kubectl run
+kubectl create
+kubectl expose
+kubectl scale
+kubectl edit
+kubectl patch
+kubectl apply
+kubectl replace
+Day 5 - Services
+✅ 15 Labs
+
+ClusterIP
+NodePort
+ExternalName
+Endpoints
+DNS testing
+Service selectors
+Port mappings
+Multiple ports
+Headless Service
+Service troubleshooting
+Service deletion
+Service modification
+Service discovery
+Pod-to-Service testing
+Endpoint validation
+Day 6 - ConfigMaps
+✅ 10 Labs
+
+Create ConfigMap
+Use as Environment Variable
+Mount ConfigMap
+Update ConfigMap
+Verify updates
+Multiple ConfigMaps
+File-based ConfigMap
+Literal-based ConfigMap
+Consume in Deployment
+Troubleshoot ConfigMap
+Day 7 - Secrets
+✅ 10 Labs
+
+Generic Secret
+Docker Registry Secret
+TLS Secret
+Mount Secret
+Secret Env Variables
+Update Secret
+Base64 Encoding
+Secret Access
+Verify Secret
+Secret Troubleshooting
+Week 2: Scheduling & Storage
+Day 8 - Resource Management
+✅ 10 Labs
+
+CPU requests
+CPU limits
+Memory requests
+Memory limits
+QoS classes
+OOMKilled troubleshooting
+Resource quotas
+Limit ranges
+Node capacity
+Resource monitoring
+Day 9 - Node Scheduling
+✅ 10 Labs
+
+nodeSelector
+Node labels
+Node affinity
+Preferred affinity
+Required affinity
+Schedule specific node
+Verify scheduling
+Label changes
+Re-scheduling
+Troubleshooting
+Day 10 - Taints & Tolerations
+✅ 10 Labs
+
+Create taint
+Remove taint
+Add toleration
+Multiple taints
+Multiple tolerations
+NoSchedule
+PreferNoSchedule
+NoExecute
+Eviction testing
+Troubleshooting
+Day 11 - Pod Affinity
+✅ 8 Labs
+
+Pod Affinity
+Pod Anti-Affinity
+Required rule
+Preferred rule
+Multi-zone scheduling
+Verify placement
+Inspect scheduling
+Troubleshoot failure
+Day 12 - Volumes
+✅ 10 Labs
+
+EmptyDir
+hostPath
+ConfigMap volume
+Secret volume
+Shared volume
+Volume permissions
+Mount path changes
+ReadOnly volume
+Multiple volumes
+Troubleshooting
+Day 13 - Persistent Volumes
+✅ 12 Labs
+
+Create PV
+Create PVC
+Bind PVC
+Mount PVC
+Verify storage
+Retain policy
+Delete policy
+Storage capacity
+PV status
+Pending PVC
+Released PV
+Reclaim PV
+Day 14 - StorageClass
+✅ 10 Labs
+
+Create StorageClass
+Dynamic Provisioning
+Default StorageClass
+Expand PVC
+Check provisioner
+Verify dynamic PV
+Delete PVC
+Recreate PVC
+Troubleshoot binding
+Validate storage
+Week 3: Networking
+Day 15 - CoreDNS
+✅ 10 Labs
+
+Lookup Service
+Lookup Pod
+DNS debugging
+Busybox nslookup
+DNS policies
+CoreDNS logs
+Restart CoreDNS
+Modify CoreDNS
+Check configmap
+DNS troubleshooting
+Day 16 - Network Policies
+✅ 10 Labs
+
+Allow all
+Deny all
+Allow namespace
+Allow Pod
+Allow ingress
+Deny ingress
+Allow egress
+Restrict egress
+Multi-rule policy
+Troubleshoot policy
+Day 17 - Ingress
+✅ 10 Labs
+
+Install Ingress Controller
+Create Ingress
+Host routing
+Path routing
+Rewrite targets
+TLS setup
+Multiple hosts
+Verify routing
+Debug ingress
+Access testing
+Day 18 - Service Troubleshooting
+✅ 10 Labs
+
+Missing Endpoints
+Wrong Selector
+Wrong Port
+DNS Failure
+Service Reachability
+NodePort Failure
+ClusterIP Failure
+Endpoint mismatch
+kube-proxy issue
+Service recreation
+Day 19 - Network Debugging
+✅ 10 Labs
+
+Curl between Pods
+Ping testing
+Route checking
+CNI validation
+Namespace networking
+DNS validation
+Port validation
+Packet checks
+Service access
+Node communication
+Day 20 - Networking Mock Exam
+✅ 15 Labs
+
+Mix all networking topics under exam conditions.
+
+Week 4: Cluster Administration & Troubleshooting
+Day 21 - RBAC
+✅ 15 Labs
+
+Role
+ClusterRole
+RoleBinding
+ClusterRoleBinding
+ServiceAccount
+User access
+Namespace isolation
+Read-only access
+Admin access
+kubectl auth can-i
+Verify permissions
+Troubleshoot RBAC
+Multiple roles
+Bind role
+Remove role
+Day 22 - kubeadm
+✅ 10 Labs
+
+Init cluster
+Join worker
+Token generation
+Reset node
+Upload configs
+View kubeadm configs
+Upgrade plan
+Upgrade node
+Verify health
+Troubleshoot join
+Day 23 - ETCD Backup
+✅ 10 Labs
+
+Snapshot backup
+Backup validation
+Restore snapshot
+New cluster restore
+Check data
+Verify etcd
+Endpoint health
+Member list
+Secure connection
+Troubleshooting
+Day 24 - Cluster Upgrade
+✅ 8 Labs
+
+Check current version
+Upgrade control plane
+Drain node
+Upgrade kubelet
+Upgrade kubectl
+Upgrade worker
+Uncordon node
+Verify cluster
+Day 25 - Helm
+✅ 10 Labs
+
+Install Helm
+Add repo
+Search charts
+Install chart
+Upgrade chart
+Rollback chart
+Delete chart
+Create values.yaml
+Custom deployment
+Troubleshooting
+Day 26 - Troubleshooting Marathon
+✅ 20 Labs
+
+Focus:
+
+CrashLoopBackOff
+ImagePullBackOff
+Pending Pod
+Failed Scheduling
+OOMKilled
+RBAC Denied
+DNS Failing
+PVC Pending
+Ingress Broken
+Service Unreachable
+Day 27 - Mock Exam 1
+✅ 20 Tasks
+
+Time Limit: 2 Hours
+
+Day 28 - Mock Exam 2
+✅ 20 Tasks
+
+Time Limit: 2 Hours
+
+Day 29 - Mock Exam 3
+✅ 20 Tasks
+
+Time Limit: 2 Hours
+
+Day 30 - Final Revision
+Must be able to perform without notes:
+
+
+
+Create Deployment
+Scale Deployment
+Rollback Deployment
+Create Service
+Create Ingress
+Create PVC
+Create PV
+Create ConfigMap
+Create Secret
+Node Affinity
+Taints/Tolerations
+RBAC
+Backup ETCD
+Restore ETCD
+Upgrade Cluster
+Troubleshoot CrashLoopBackOff
+Troubleshoot Pending Pod
+Troubleshoot DNS
+Network Policies
+Helm Installation
+Daily Command Drill (15 mins)
+Practice these every day:
+
+
+
+kubectl get
+kubectl describe
+kubectl logs
+kubectl exec
+kubectl edit
+kubectl apply
+kubectl delete
+kubectl rollout
+kubectl scale
+kubectl expose
+kubectl top
+kubectl cordon
+kubectl uncordon
+kubectl drain
+kubectl auth can-i
+ 
+Success Criteria
+Before scheduling the exam, you should be able to complete:
+
+✅ 250+ labs
+✅ 3 full mock exams above 80%
+✅ etcd backup/restore in <10 minutes
+✅ Troubleshoot common failures in <5 minutes
+✅ Navigate Kubernetes docs quickly during practice
+This 30-day roadmap is aggressive but closely aligned with the CKA exam blueprint shown in your screenshot.
+
+
+
+
+
+
+Add commands and expected outputs
+Great idea. For CKA, every lab should have:
+
+Objective
+Commands
+Expected Output
+Verification Command
+Common Exam Mistakes
+Here's a sample for the most important labs from Week 1.
+
+Day 1 Lab 1: Create Namespace
+Task
+Create namespace cka-lab.
+
+Command
+
+
+kubectl create namespace cka-lab
+Expected Output
+
+
+namespace/cka-lab created
+Verify
+
+
+kubectl get ns
+Expected:
+
+
+
+NAME              STATUS   AGE
+default           Active   10d
+kube-system       Active   10d
+cka-lab           Active   5s
+Day 1 Lab 2: Create Pod
+Task
+Create nginx Pod.
+
+Command
+
+
+kubectl run nginx --image=nginx
+Expected Output
+
+
+pod/nginx created
+Verify
+
+
+kubectl get pods
+Expected:
+
+
+
+NAME      READY   STATUS    RESTARTS
+nginx     1/1     Running   0
+Day 1 Lab 3: Generate YAML
+Command
+
+
+kubectl run nginx \
+--image=nginx \
+--dry-run=client \
+-o yaml
+Expected Output
+
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx
+spec:
+  containers:
+  - image: nginx
+    name: nginx
+Day 1 Lab 4: Pod Logs
+Command
+
+
+kubectl logs nginx
+Expected Output
+
+
+/docker-entrypoint.sh:
+Configuration complete; ready for start up
+Day 1 Lab 5: Execute Inside Container
+Command
+
+
+kubectl exec -it nginx -- bash
+Expected:
+
+
+
+root@nginx:/#
+Verify:
+
+
+
+hostname
+Output:
+
+
+
+nginx
+Day 2 Lab 1: Create Deployment
+Command
+
+
+kubectl create deployment web --image=nginx
+Expected:
+
+
+
+deployment.apps/web created
+Verify:
+
+
+
+kubectl get deploy
+Output:
+
+
+
+NAME   READY   UP-TO-DATE
+web    1/1     1
+Day 2 Lab 2: Scale Deployment
+Command
+
+
+kubectl scale deployment web --replicas=5
+Expected:
+
+
+
+deployment.apps/web scaled
+Verify:
+
+
+
+kubectl get pods
+Output:
+
+
+
+web-xxxxx   Running
+web-yyyyy   Running
+web-zzzzz   Running
+web-aaaaa   Running
+web-bbbbb   Running
+Count:
+
+
+
+kubectl get pods --no-headers | wc -l
+Output:
+
+
+
+5
+Day 2 Lab 3: Update Image
+Command
+
+
+kubectl set image deployment/web nginx=nginx:1.25
+Expected:
+
+
+
+deployment.apps/web image updated
+Verify:
+
+
+
+kubectl rollout status deployment/web
+Expected:
+
+
+
+deployment "web" successfully rolled out
+Day 2 Lab 4: Rollback
+Command
+
+
+kubectl rollout undo deployment/web
+Expected:
+
+
+
+deployment.apps/web rolled back
+Verify:
+
+
+
+kubectl rollout history deployment/web
+Output:
+
+
+
+REVISION
+1
+2
+Day 5 Lab 1: Create ClusterIP Service
+Command
+
+
+kubectl expose deployment web \
+--port=80 \
+--target-port=80
+Expected:
+
+
+
+service/web exposed
+Verify:
+
+
+
+kubectl get svc
+Output:
+
+
+
+NAME   TYPE        CLUSTER-IP
+web    ClusterIP   10.96.15.10
+Day 5 Lab 2: DNS Verification
+Command
+
+
+kubectl run busybox \
+--image=busybox \
+--rm -it --restart=Never -- sh
+Inside container:
+
+
+
+nslookup web
+Expected:
+
+
+
+Name: web.default.svc.cluster.local
+Address: 10.96.15.10
+Day 7 Lab 1: Create Secret
+Command
+
+
+kubectl create secret generic db-secret \
+--from-literal=password=admin123
+Expected:
+
+
+
+secret/db-secret created
+Verify:
+
+
+
+kubectl get secret
+Output:
+
+
+
+NAME          TYPE
+db-secret     Opaque
+Decode:
+
+
+
+kubectl get secret db-secret \
+-o jsonpath='{.data.password}' | base64 -d
+Output:
+
+
+
+admin123
+Day 13 Lab 1: Create Persistent Volume
+pv.yaml
+
+
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv1
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+  - ReadWriteOnce
+  hostPath:
+    path: /tmp/data
+Apply:
+
+
+
+kubectl apply -f pv.yaml
+Expected:
+
+
+
+persistentvolume/pv1 created
+Verify:
+
+
+
+kubectl get pv
+Output:
+
+
+
+NAME   CAPACITY   ACCESS MODES
+pv1    1Gi        RWO
+Day 13 Lab 2: Create PVC
+Command
+
+
+kubectl apply -f pvc.yaml
+Expected:
+
+
+
+persistentvolumeclaim/pvc1 created
+Verify:
+
+
+
+kubectl get pvc
+Output:
+
+
+
+NAME   STATUS   VOLUME
+pvc1   Bound    pv1
+Day 21 Lab 1: Create Role
+role.yaml
+
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+rules:
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get","list","watch"]
+Apply:
+
+
+
+kubectl apply -f role.yaml
+Expected:
+
+
+
+role.rbac.authorization.k8s.io/pod-reader created
+Verify:
+
+
+
+kubectl get role
+Output:
+
+
+
+NAME
+pod-reader
+Day 23 Lab 1: ETCD Backup
+Command
+
+
+ETCDCTL_API=3 etcdctl snapshot save backup.db \
+--endpoints=https://127.0.0.1:2379 \
+--cacert=/etc/kubernetes/pki/etcd/ca.crt \
+--cert=/etc/kubernetes/pki/etcd/server.crt \
+--key=/etc/kubernetes/pki/etcd/server.key
+Expected:
+
+
+
+Snapshot saved
+Verify:
+
+
+
+ls -lh backup.db
+Output:
+
+
+
+-rw-------  backup.db
+Day 26 Lab: CrashLoopBackOff Troubleshooting
+Check Pods
+
+
+kubectl get pods
+Output:
+
+
+
+badpod   0/1   CrashLoopBackOff
+Describe
+
+
+kubectl describe pod badpod
+Look for:
+
+
+
+Back-off restarting failed container
+Logs
+
+
+kubectl logs badpod
+Output:
+
+
+
+Error: unable to connect database
+Fix
+
+
+kubectl edit deployment badpod
+Correct bad configuration.
+
+Verify
+
+
+kubectl get pods
+Output:
+
+
+
+badpod   1/1 Running
+Daily Speed Drill (Must Finish in <15 Minutes)
+
+
+kubectl create ns test
+ 
+kubectl run nginx --image=nginx
+ 
+kubectl create deployment web --image=nginx
+ 
+kubectl scale deployment web --replicas=3
+ 
+kubectl expose deployment web --port=80
+ 
+kubectl create configmap app-config \
+--from-literal=env=prod
+ 
+kubectl create secret generic db \
+--from-literal=password=test123
+ 
+kubectl get all
+ 
+kubectl describe pod nginx
+ 
+kubectl logs nginx
+Expected final output:
+
+
+
+1 Namespace
+1 Pod
+1 Deployment
+3 Replica Pods
+1 Service
+1 ConfigMap
+1 Secret
+This workflow alone covers nearly 40% of common CKA tasks and should become 

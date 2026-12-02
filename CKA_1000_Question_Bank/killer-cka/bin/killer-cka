@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""
+Killer-CKA CLI: Interactive Terminal Companion for CKA 1,000 Questions Bank.
+"""
+
+import sys
+import os
+import argparse
+import sqlite3
+import subprocess
+import webbrowser
+import time
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(SCRIPT_DIR)
+DB_PATH = os.path.join(BASE_DIR, "cka_questions.db")
+SERVER_PATH = os.path.join(BASE_DIR, "server", "app.py")
+
+# Add server directory to path for verifier
+sys.path.insert(0, os.path.join(BASE_DIR, "server"))
+try:
+    from verifier import verify_question, check_cluster_connectivity
+except ImportError:
+    pass
+
+# ANSI Colors
+BOLD = "\033[1m"
+CYAN = "\033[36m"
+GREEN = "\033[32m"
+YELLOW = "\033[33m"
+RED = "\033[31m"
+BLUE = "\033[34m"
+MAGENTA = "\033[35m"
+DIM = "\033[2m"
+RESET = "\033[0m"
+
+def get_db():
+    if not os.path.exists(DB_PATH):
+        print(f"{RED}Database not found at {DB_PATH}. Populating...{RESET}")
+        parser_path = os.path.join(BASE_DIR, "server", "parser.py")
+        subprocess.run([sys.executable, parser_path], check=True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def print_banner():
+    banner = f"""{CYAN}{BOLD}
+╔══════════════════════════════════════════════════════════════╗
+║               KILLER-CKA EXAM SIMULATOR                     ║
+║         1,000 Hands-On Questions & Practice Engine           ║
+╚══════════════════════════════════════════════════════════════╝{RESET}"""
+    print(banner)
+
+def cmd_status(args):
+    print_banner()
+    conn = get_db()
+    c = conn.cursor()
+    total = c.execute("SELECT COUNT(*) FROM questions").fetchone()[0]
+    solved = c.execute("SELECT COUNT(*) FROM user_progress WHERE status = 'solved'").fetchone()[0]
+    flagged = c.execute("SELECT COUNT(*) FROM user_progress WHERE flagged = 1").fetchone()[0]
+    
+    import datetime
+    today = datetime.date.today().isoformat()
+    streak_row = c.execute("SELECT count FROM daily_streaks WHERE date = ?", (today,)).fetchone()
+    today_solved = streak_row[0] if streak_row else 0
+    
+    pct = (solved / total * 100) if total > 0 else 0
+
+    print(f"\n{BOLD}📊 Question Bank Progress:{RESET}")
+    print(f"  • Total Questions:     {BOLD}{total}{RESET}")
+    print(f"  • Solved:              {GREEN}{BOLD}{solved}{RESET} / {total} ({pct:.1f}%)")
+    print(f"  • Flagged for Review:  {YELLOW}{BOLD}{flagged}{RESET}")
+    print(f"  • Solved Today:        {MAGENTA}{BOLD}{today_solved}{RESET}")
+
+    # Cluster status
+    try:
+        from verifier import check_cluster_connectivity
+        conn_ok, msg = check_cluster_connectivity()
+        if conn_ok:
+            ctx = subprocess.run(["kubectl", "config", "current-context"], capture_output=True, text=True).stdout.strip()
+            print(f"  • Kubernetes Cluster:  {GREEN}● ONLINE{RESET} (Context: {BOLD}{ctx}{RESET})")
+        else:
+            print(f"  • Kubernetes Cluster:  {RED}● OFFLINE{RESET} ({msg})")
+    except Exception:
+        print(f"  • Kubernetes Cluster:  {YELLOW}Unknown{RESET}")
+
+    print(f"\n{BOLD}📚 Module Breakdown:{RESET}")
+    modules = c.execute("""
+        SELECT q.module_id, q.module_name, 
+               COUNT(q.id) as total, 
+               SUM(CASE WHEN p.status = 'solved' THEN 1 ELSE 0 END) as solved
+        FROM questions q
+        LEFT JOIN user_progress p ON q.id = p.question_id
+        GROUP BY q.module_id, q.module_name
+        ORDER BY q.module_id
+    """).fetchall()
+
+    for m in modules:
+        m_pct = (m['solved'] / m['total'] * 100) if m['total'] > 0 else 0
+        bar_len = int(m_pct // 5)
+        bar = f"{GREEN}{'█' * bar_len}{DIM}{'░' * (20 - bar_len)}{RESET}"
+        print(f"  [{m['module_id']}] {m['module_name'][:30]:<30} {bar} {m['solved']:>3}/{m['total']} ({m_pct:4.1f}%)")
+
+    conn.close()
+    print("")
+
+def cmd_show(args):
+    conn = get_db()
+    c = conn.cursor()
+    qid = args.qid.upper() if args.qid else None
+
+    if not qid:
+        # Pick the first unattempted question
+        row = c.execute("""
+            SELECT q.id FROM questions q
+            LEFT JOIN user_progress p ON q.id = p.question_id
+            WHERE COALESCE(p.status, 'unattempted') != 'solved'
+            ORDER BY q.num ASC LIMIT 1
+        """).fetchone()
+        qid = row[0] if row else "Q0001"
+
+    q = c.execute("""
+        SELECT q.*, COALESCE(p.status, 'unattempted') as status, COALESCE(p.flagged, 0) as flagged
+        FROM questions q
+        LEFT JOIN user_progress p ON q.id = p.question_id
+        WHERE q.id = ?
+    """, (qid,)).fetchone()
+
+    if not q:
+        print(f"{RED}Question {qid} not found!{RESET}")
+        conn.close()
+        return
+
+    print_banner()
+    status_badge = f"{GREEN}[SOLVED]{RESET}" if q['status'] == 'solved' else f"{YELLOW}[UNSOLVED]{RESET}"
+    flag_badge = f" {RED}🚩 FLAGGED{RESET}" if q['flagged'] else ""
+    
+    print(f"\n{CYAN}{BOLD}{q['id']}: {q['title']}{RESET} {status_badge}{flag_badge}")
+    print(f"{DIM}Domain: {q['domain']} | Topic: {q['topic']} | Difficulty: {q['difficulty']} | Target Time: {q['target_time']}{RESET}\n")
+    print(f"{BOLD}📝 Scenario & Task:{RESET}")
+    print(f"{q['scenario']}\n")
+    print(f"{DIM}Commands available: 'killer-cka test {qid}', 'killer-cka hint {qid}', 'killer-cka sol {qid}', 'killer-cka next'{RESET}\n")
+    conn.close()
+
+def cmd_test(args):
+    qid = args.qid.upper() if args.qid else None
+    conn = get_db()
+    c = conn.cursor()
+    if not qid:
+        row = c.execute("""
+            SELECT q.id FROM questions q
+            LEFT JOIN user_progress p ON q.id = p.question_id
+            WHERE COALESCE(p.status, 'unattempted') != 'solved'
+            ORDER BY q.num ASC LIMIT 1
+        """).fetchone()
+        qid = row[0] if row else "Q0001"
+    conn.close()
+
+    print(f"\n{CYAN}⚡ Running verification checks for {BOLD}{qid}{RESET}{CYAN}...{RESET}\n")
+    try:
+        from verifier import verify_question
+        res = verify_question(qid)
+        if res["passed"]:
+            print(f"{GREEN}{BOLD}🎉 PASS! Question {qid} marked as SOLVED!{RESET}\n")
+        else:
+            print(f"{RED}{BOLD}❌ FAIL! Objective not met.{RESET}\n")
+        print(f"{DIM}--- Verification Output ---{RESET}")
+        print(res["output"])
+        print(f"{DIM}---------------------------{RESET}\n")
+    except Exception as e:
+        print(f"{RED}Error executing test: {e}{RESET}")
+
+def cmd_hint(args):
+    conn = get_db()
+    c = conn.cursor()
+    qid = args.qid.upper() if args.qid else "Q0001"
+    q = c.execute("SELECT explanation FROM questions WHERE id = ?", (qid,)).fetchone()
+    conn.close()
+    if q:
+        print(f"\n{YELLOW}{BOLD}💡 Exam Hint for {qid}:{RESET}\n")
+        print(q['explanation'])
+        print("")
+    else:
+        print(f"{RED}Question {qid} not found.{RESET}")
+
+def cmd_sol(args):
+    conn = get_db()
+    c = conn.cursor()
+    qid = args.qid.upper() if args.qid else "Q0001"
+    q = c.execute("SELECT solution FROM questions WHERE id = ?", (qid,)).fetchone()
+    conn.close()
+    if q:
+        print(f"\n{BLUE}{BOLD}🔑 Official Solution for {qid}:{RESET}\n")
+        print(q['solution'])
+        print("")
+    else:
+        print(f"{RED}Question {qid} not found.{RESET}")
+
+def cmd_web(args):
+    port = args.port
+    print_banner()
+    print(f"\n{GREEN}🚀 Starting Killer-CKA Web Simulator on http://localhost:{port}{RESET}")
+    print(f"{DIM}Opening your web browser... Press Ctrl+C to stop.{RESET}\n")
+    
+    # Try opening browser after 1 second
+    def open_browser():
+        time.sleep(1)
+        try:
+            webbrowser.open(f"http://localhost:{port}")
+        except Exception:
+            pass
+
+    import threading
+    threading.Thread(target=open_browser, daemon=True).start()
+
+    # Run the web server
+    subprocess.run([sys.executable, SERVER_PATH, str(port)])
+
+def cmd_daily(args):
+    count = args.count or 10
+    print_banner()
+    print(f"\n{MAGENTA}{BOLD}🎯 Starting Today's Daily {count} Hands-On CKA Drill!{RESET}\n")
+    conn = get_db()
+    c = conn.cursor()
+    rows = c.execute("""
+        SELECT q.id, q.title, q.domain, q.target_time, q.difficulty
+        FROM questions q
+        LEFT JOIN user_progress p ON q.id = p.question_id
+        WHERE COALESCE(p.status, 'unattempted') != 'solved'
+        ORDER BY RANDOM() LIMIT ?
+    """, (count,)).fetchall()
+    conn.close()
+
+    if not rows:
+        print(f"{GREEN}All questions solved! Selecting random review questions.{RESET}")
+        conn = get_db()
+        rows = conn.cursor().execute("SELECT id, title, domain, target_time, difficulty FROM questions ORDER BY RANDOM() LIMIT ?", (count,)).fetchall()
+        conn.close()
+
+    print(f"{BOLD}Today's Selected Questions:{RESET}")
+    for i, r in enumerate(rows, 1):
+        print(f"  {i:>2}. [{r['id']}] {r['title']} ({r['domain']} | {r['difficulty']})")
+    print(f"\n{CYAN}To practice: run 'killer-cka q {rows[0]['id']}' or 'killer-cka web' for the full split-screen experience!{RESET}\n")
+
+def cmd_cluster(args):
+    action = args.action
+    if action == "status":
+        cmd_status(args)
+    elif action == "start":
+        print(f"\n{CYAN}Starting Minikube Kubernetes cluster...{RESET}")
+        subprocess.run(["minikube", "start", "--driver=docker"])
+    elif action == "stop":
+        print(f"\n{YELLOW}Stopping Minikube Kubernetes cluster...{RESET}")
+        subprocess.run(["minikube", "stop"])
+    elif action == "delete":
+        print(f"\n{RED}Deleting Minikube cluster...{RESET}")
+        subprocess.run(["minikube", "delete"])
+
+def main():
+    parser = argparse.ArgumentParser(description="Killer-CKA: 1,000 Questions Hands-On Exam Simulator")
+    subparsers = parser.add_subparsers(dest="command", help="Command to run")
+
+    # web
+    web_parser = subparsers.add_parser("web", help="Launch interactive Web Simulator (Killer.sh style)")
+    web_parser.add_argument("--port", type=int, default=8080, help="Web server port (default: 8080)")
+
+    # status / stats
+    subparsers.add_parser("status", help="Show bank progress, scores, and cluster connectivity")
+    subparsers.add_parser("stats", help="Alias for status")
+
+    # show / q
+    q_parser = subparsers.add_parser("q", help="Show a specific question or next unattempted question")
+    q_parser.add_argument("qid", nargs="?", default=None, help="Question ID (e.g. Q0001, Q0142)")
+
+    # test
+    test_parser = subparsers.add_parser("test", help="Test and grade your solution against the cluster")
+    test_parser.add_argument("qid", nargs="?", default=None, help="Question ID to verify")
+
+    # hint
+    hint_parser = subparsers.add_parser("hint", help="Show hint for a question")
+    hint_parser.add_argument("qid", nargs="?", default=None, help="Question ID")
+
+    # sol
+    sol_parser = subparsers.add_parser("sol", help="Show official solution and manifests")
+    sol_parser.add_argument("qid", nargs="?", default=None, help="Question ID")
+
+    # daily
+    daily_parser = subparsers.add_parser("daily", help="Start daily hands-on drill")
+    daily_parser.add_argument("--count", type=int, default=10, help="Number of questions (default: 10)")
+
+    # cluster
+    cluster_parser = subparsers.add_parser("cluster", help="Manage local Kubernetes cluster")
+    cluster_parser.add_argument("action", choices=["status", "start", "stop", "delete"], default="status", nargs="?")
+
+    args = parser.parse_args()
+
+    if args.command in ["status", "stats"]:
+        cmd_status(args)
+    elif args.command == "q":
+        cmd_show(args)
+    elif args.command == "test":
+        cmd_test(args)
+    elif args.command == "hint":
+        cmd_hint(args)
+    elif args.command == "sol":
+        cmd_sol(args)
+    elif args.command == "daily":
+        cmd_daily(args)
+    elif args.command == "web":
+        cmd_web(args)
+    elif args.command == "cluster":
+        cmd_cluster(args)
+    else:
+        # Default: show status or web
+        cmd_status(args)
+        print(f"{CYAN}Run 'killer-cka web' to launch the killer.sh interface, or 'killer-cka --help' for CLI options.{RESET}")
+
+if __name__ == "__main__":
+    main()

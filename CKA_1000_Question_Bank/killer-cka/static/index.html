@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Killer-CKA | 1,000 Questions Interactive Hands-On Exam Simulator</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-mode">
+
+  <!-- Top Navigation Bar -->
+  <header class="top-nav">
+    <div class="brand">
+      <span class="logo-badge"><i class="fa-solid fa-dharmachakra"></i> KILLER<b>CKA</b></span>
+      <span class="exam-tag">1000 LAB SIMULATOR</span>
+    </div>
+
+    <div class="current-meta" id="headerCurrentMeta">
+      <span class="q-badge" id="headerQid">Q0001</span>
+      <span class="q-title-header" id="headerTitle">Imperative Pod Creation</span>
+    </div>
+
+    <div class="cluster-status-pill" id="clusterStatusPill">
+      <span class="status-dot offline" id="clusterDot"></span>
+      <span id="clusterStatusText">Checking Cluster...</span>
+      <button class="btn-icon" id="btnRefreshCluster" title="Refresh cluster status"><i class="fa-solid fa-arrows-rotate"></i></button>
+    </div>
+
+    <!-- Countdown Timer -->
+    <div class="exam-timer">
+      <i class="fa-regular fa-clock"></i>
+      <span id="timerDisplay">120:00</span>
+      <button class="btn-timer" id="btnToggleTimer" title="Pause / Resume"><i class="fa-solid fa-pause"></i></button>
+      <button class="btn-timer" id="btnResetTimer" title="Reset Timer"><i class="fa-solid fa-rotate-right"></i></button>
+    </div>
+
+    <!-- Daily Drill & Score Stats -->
+    <div class="stats-counter">
+      <div class="stat-pill" title="Today's Solved Questions">
+        <i class="fa-solid fa-fire text-amber"></i> Daily: <b id="dailyStat">0/10</b>
+      </div>
+      <div class="stat-pill" title="Total 1000 Question Bank Progress">
+        <i class="fa-solid fa-trophy text-blue"></i> Bank: <b id="totalSolvedStat">0/1000</b>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    
+    <!-- Left Pane: Questions Drawer & Question Details -->
+    <section class="left-pane" id="leftPane">
+      
+      <!-- Drawer Header / Filters -->
+      <div class="drawer-header">
+        <div class="filter-row">
+          <select id="moduleSelect" class="form-select">
+            <option value="all">All Domains (1,000 Questions)</option>
+            <option value="M1">Module 1: Workloads & Scheduling (250Q)</option>
+            <option value="M2">Module 2: Services & Networking (200Q)</option>
+            <option value="M3">Module 3: Storage & SecurityContext (150Q)</option>
+            <option value="M4">Module 4: Architecture & RBAC (200Q)</option>
+            <option value="M5">Module 5: Troubleshooting & Sims (200Q)</option>
+          </select>
+          <select id="statusSelect" class="form-select">
+            <option value="all">All Statuses</option>
+            <option value="unattempted">Unattempted</option>
+            <option value="solved">Solved</option>
+            <option value="failed">Failed / Needs Fix</option>
+            <option value="flagged">Flagged 🚩</option>
+          </select>
+          <button class="btn btn-daily" id="btnDailyDrill">
+            <i class="fa-solid fa-bolt"></i> Daily 10 Drill
+          </button>
+        </div>
+
+        <div class="search-row">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Search Q0042, Pods, RBAC, NetworkPolicy..." />
+          </div>
+          <button class="btn-toggle-list" id="btnToggleList" title="Toggle Question List Drawer">
+            <i class="fa-solid fa-list-check"></i> <span id="listCountLabel">Questions (1000)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Question List Drawer (Collapsible) -->
+      <div class="question-list-drawer hidden" id="questionListDrawer">
+        <div class="q-list-scroll" id="questionListScroll">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Active Question Content View -->
+      <div class="question-content" id="questionContent">
+        
+        <div class="q-header-card">
+          <div class="q-tags">
+            <span class="tag tag-domain" id="qDomain">Workloads & Scheduling</span>
+            <span class="tag tag-topic" id="qTopic">Pods & Imperative CLI</span>
+            <span class="tag tag-diff" id="qDifficulty">Easy</span>
+            <span class="tag tag-time" id="qTargetTime"><i class="fa-regular fa-clock"></i> 2 mins</span>
+          </div>
+          <h2 class="q-title" id="qTitle">Imperative Pod Creation: Standalone Nginx Pod</h2>
+        </div>
+
+        <!-- Task / Scenario Card -->
+        <div class="content-card task-card">
+          <div class="card-header">
+            <span><i class="fa-solid fa-clipboard-question"></i> <b>Scenario & Task</b></span>
+            <span class="ns-target" id="qNamespaceBadge"><i class="fa-solid fa-server"></i> Namespace: default</span>
+          </div>
+          <div class="card-body markdown-body" id="qScenario">
+            Loading question...
+          </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+          <button class="btn btn-grade" id="btnGrade">
+            <i class="fa-solid fa-circle-check"></i> <b>Check / Grade My Work</b>
+          </button>
+          <button class="btn btn-hint" id="btnToggleHint">
+            <i class="fa-solid fa-lightbulb"></i> Hint
+          </button>
+          <button class="btn btn-solution" id="btnToggleSolution">
+            <i class="fa-solid fa-key"></i> Solution
+          </button>
+          <button class="btn btn-flag" id="btnToggleFlag">
+            <i class="fa-regular fa-flag" id="flagIcon"></i> Flag
+          </button>
+          
+          <div class="nav-arrows">
+            <button class="btn btn-nav" id="btnPrevQ" title="Previous Question"><i class="fa-solid fa-chevron-left"></i> Prev</button>
+            <button class="btn btn-nav" id="btnNextQ" title="Next Question">Next <i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+
+        <!-- Verification / Grading Result Banner -->
+        <div class="result-card hidden" id="resultCard">
+          <div class="result-header" id="resultHeader">
+            <span id="resultIcon"><i class="fa-solid fa-circle-check"></i></span>
+            <span id="resultMessage">Passed</span>
+            <button class="btn-close-result" id="btnCloseResult">&times;</button>
+          </div>
+          <pre class="result-output" id="resultOutput"></pre>
+        </div>
+
+        <!-- Hint Accordion -->
+        <div class="accordion-box hidden" id="hintBox">
+          <div class="accordion-header"><i class="fa-solid fa-lightbulb text-amber"></i> <b>Exam Hint & Tip</b></div>
+          <div class="accordion-body markdown-body" id="hintText"></div>
+        </div>
+
+        <!-- Official Solution Accordion -->
+        <div class="accordion-box hidden" id="solutionBox">
+          <div class="accordion-header"><i class="fa-solid fa-key text-blue"></i> <b>Official Solution & Manifests</b></div>
+          <div class="accordion-body markdown-body" id="solutionText"></div>
+        </div>
+
+        <!-- Notes / Scratchpad -->
+        <div class="notes-box">
+          <div class="notes-header">
+            <span><i class="fa-solid fa-pencil"></i> <b>My Lab Notes / Scratchpad</b> (Auto-saved)</span>
+            <span class="save-status" id="notesSaveStatus"></span>
+          </div>
+          <textarea id="userNotes" rows="3" placeholder="Write commands, gotchas, or reminders for this question..."></textarea>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Resizer Divider -->
+    <div class="gutter" id="gutter"></div>
+
+    <!-- Right Pane: Live Interactive Kubernetes Terminal -->
+    <section class="right-pane" id="rightPane">
+      <div class="terminal-header">
+        <div class="term-title">
+          <i class="fa-solid fa-terminal"></i> <b>Interactive CKA Terminal</b>
+          <span class="term-tip">(k=kubectl, do="--dry-run=client -o yaml", vi, nano)</span>
+        </div>
+        <div class="term-actions">
+          <button class="btn-term-action" id="btnClearTerm" title="Clear terminal screen"><i class="fa-solid fa-eraser"></i> Clear</button>
+          <button class="btn-term-action" id="btnRestartTerm" title="Reset shell session"><i class="fa-solid fa-arrows-rotate"></i> Reset</button>
+        </div>
+      </div>
+      
+      <!-- xterm Container -->
+      <div id="terminal-container"></div>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
